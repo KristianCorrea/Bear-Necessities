@@ -52,7 +52,9 @@ export class AudioRecorder extends EventEmitter {
 
     this.starting = new Promise(async (resolve, reject) => {
       this.stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      this.audioContext = await audioContext({ sampleRate: this.sampleRate });
+      // Don't force a sample rate - use the native hardware sample rate to avoid
+      // "different sample-rate" errors when connecting the MediaStream
+      this.audioContext = await audioContext();
       this.source = this.audioContext.createMediaStreamSource(this.stream);
 
       const workletName = "audio-recorder-worklet";
