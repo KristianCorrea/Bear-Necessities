@@ -51,7 +51,7 @@ function AltairComponent() {
   const { resumeContext, interviewType, jobRole, company } = location.state || {};
 
   useEffect(() => {
-    setModel("models/gemini-2.0-flash-exp");
+    setModel("models/gemini-2.5-flash-native-audio-preview-09-2025");
     let baseText =
       'I am someone interested in improving my job interviewing skills. '
       + 'You are a helpful assistant that will help hone my skills by playing the part of an interviewer. '
