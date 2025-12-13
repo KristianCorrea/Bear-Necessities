@@ -99,7 +99,10 @@ function ControlTray({
       ]);
     };
     if (connected && !muted && audioRecorder) {
-      audioRecorder.on("data", onData).on("volume", setInVolume).start();
+      audioRecorder.on("data", onData).on("volume", setInVolume);
+      audioRecorder.start().catch((err) => {
+        console.error("[AudioRecorder] Failed to start:", err);
+      });
     } else {
       audioRecorder.stop();
     }

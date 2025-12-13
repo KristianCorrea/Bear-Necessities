@@ -114,9 +114,11 @@ export class GenAILiveClient extends EventEmitter<LiveClientEventTypes> {
 
   async connect(model: string, config: LiveConnectConfig): Promise<boolean> {
     if (this._status === "connected" || this._status === "connecting") {
+      console.log("[GenAI] Already connected or connecting, skipping");
       return false;
     }
 
+    console.log("[GenAI] Starting connection to model:", model);
     this._status = "connecting";
     this.config = config;
     this._model = model;
@@ -129,18 +131,21 @@ export class GenAILiveClient extends EventEmitter<LiveClientEventTypes> {
     };
 
     try {
+      console.log("[GenAI] Calling client.live.connect...");
       this._session = await this.client.live.connect({
         model,
         config,
         callbacks,
       });
+      console.log("[GenAI] client.live.connect returned successfully");
     } catch (e) {
-      console.error("Error connecting to GenAI Live:", e);
+      console.error("[GenAI] Error connecting to GenAI Live:", e);
       this._status = "disconnected";
       return false;
     }
 
     this._status = "connected";
+    console.log("[GenAI] Connection status set to connected");
     return true;
   }
 
@@ -157,16 +162,19 @@ export class GenAILiveClient extends EventEmitter<LiveClientEventTypes> {
   }
 
   protected onopen() {
+    console.log("[GenAI] WebSocket onopen fired - connection established");
     this.log("client.open", "Connected");
     this.emit("open");
   }
 
   protected onerror(e: ErrorEvent) {
+    console.error("[GenAI] WebSocket onerror fired:", e.message, e);
     this.log("server.error", e.message);
     this.emit("error", e);
   }
 
   protected onclose(e: CloseEvent) {
+    console.log("[GenAI] WebSocket onclose fired - code:", e.code, "reason:", e.reason);
     this.log(
       `server.close`,
       `disconnected ${e.reason ? `with reason: ${e.reason}` : ``}`

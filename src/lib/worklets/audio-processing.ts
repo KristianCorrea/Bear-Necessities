@@ -24,6 +24,12 @@ class AudioProcessingWorklet extends AudioWorkletProcessor {
   // current write index
   bufferWriteIndex = 0;
 
+  // Target sample rate for output (Google Live API expects 16000 Hz)
+  targetSampleRate = 16000;
+
+  // Accumulator for resampling
+  resampleAccumulator = 0;
+
   constructor() {
     super();
     this.hasAudio = false;
@@ -52,19 +58,24 @@ class AudioProcessingWorklet extends AudioWorkletProcessor {
   }
 
   processChunk(float32Array) {
-    const l = float32Array.length;
+    const sourceSampleRate = sampleRate; // global sampleRate from AudioWorkletGlobalScope
+    const ratio = sourceSampleRate / this.targetSampleRate;
     
-    for (let i = 0; i < l; i++) {
-      // convert float32 -1 to 1 to int16 -32768 to 32767
-      const int16Value = float32Array[i] * 32768;
-      this.buffer[this.bufferWriteIndex++] = int16Value;
-      if(this.bufferWriteIndex >= this.buffer.length) {
-        this.sendAndClearBuffer();
+    for (let i = 0; i < float32Array.length; i++) {
+      this.resampleAccumulator++;
+      
+      // Only output a sample when we've accumulated enough input samples
+      if (this.resampleAccumulator >= ratio) {
+        this.resampleAccumulator -= ratio;
+        
+        // convert float32 -1 to 1 to int16 -32768 to 32767
+        const int16Value = Math.max(-32768, Math.min(32767, float32Array[i] * 32768));
+        this.buffer[this.bufferWriteIndex++] = int16Value;
+        
+        if (this.bufferWriteIndex >= this.buffer.length) {
+          this.sendAndClearBuffer();
+        }
       }
-    }
-
-    if(this.bufferWriteIndex >= this.buffer.length) {
-      this.sendAndClearBuffer();
     }
   }
 }

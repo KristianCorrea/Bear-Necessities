@@ -61,15 +61,17 @@ export function useLiveAPI(options: LiveClientOptions): UseLiveAPIResults {
 
   useEffect(() => {
     const onOpen = () => {
+      console.log("[useLiveAPI] onOpen - setting connected to true");
       setConnected(true);
     };
 
     const onClose = () => {
+      console.log("[useLiveAPI] onClose - setting connected to false");
       setConnected(false);
     };
 
     const onError = (error: ErrorEvent) => {
-      console.error("error", error);
+      console.error("[useLiveAPI] onError:", error);
     };
 
     const stopAudioStreamer = () => audioStreamerRef.current?.stop();
@@ -96,11 +98,13 @@ export function useLiveAPI(options: LiveClientOptions): UseLiveAPIResults {
   }, [client]);
 
   const connect = useCallback(async () => {
+    console.log("[useLiveAPI] connect() called with model:", model, "config:", config);
     if (!config) {
       throw new Error("config has not been set");
     }
     client.disconnect();
-    await client.connect(model, config);
+    const result = await client.connect(model, config);
+    console.log("[useLiveAPI] client.connect() returned:", result);
   }, [client, config, model]);
 
   const disconnect = useCallback(async () => {
